@@ -12,10 +12,10 @@ app.use(cors());
 app.use(express.json());
 
 // ================================
-// CONFIG
+// CONFIG (USE ENV FOR DEPLOYMENT)
 // ================================
-const JWT_SECRET = "supersecret_dev_key";
-const MONGO_URI = "mongodb://127.0.0.1:27017/spotify_clone";
+const JWT_SECRET = process.env.JWT_SECRET;
+const MONGO_URI = process.env.MONGO_URL;
 
 // ================================
 // CONNECT MONGO
@@ -127,27 +127,7 @@ app.get("/api/me", authMiddleware, async (req, res) => {
 });
 
 // ================================
-// SEED SONGS
-// ================================
-async function seedSongs() {
-  const count = await Song.countDocuments();
-  if (count > 0) return;
-
-  await Song.insertMany([
-    {
-      title: "Kesariya",
-      artist: "Arijit Singh",
-      fileName: "kesariya.mp3",
-      tags: ["romantic", "bollywood"],
-    },
-  ]);
-
-  console.log("🎵 Demo songs seeded. Add MP3 files in backend/songs/");
-}
-seedSongs();
-
-// ================================
-// SONG SEARCH API
+// SONG SEARCH
 // ================================
 app.get("/api/songs", async (req, res) => {
   const search = req.query.search?.toLowerCase() || "";
@@ -168,12 +148,12 @@ app.get("/api/songs", async (req, res) => {
 });
 
 // ================================
-// AUDIO ROUTE
+// AUDIO FILES
 // ================================
 app.use("/audio", express.static(path.join(__dirname, "songs")));
 
 // ================================
-// PLAYLIST ROUTES
+// PLAYLIST APIs
 // ================================
 app.get("/api/playlists", authMiddleware, async (req, res) => {
   const playlists = await Playlist.find({ user: req.userId }).populate("songs");
@@ -194,15 +174,9 @@ app.post("/api/playlists", authMiddleware, async (req, res) => {
 });
 
 // ================================
-// FRONTEND
-// ================================
-app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "..", "public", "index.html"));
-});
-
-// ================================
 // START SERVER
 // ================================
-app.listen(5000, () => {
-  console.log("✅ Backend running at http://localhost:5000");
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
 });
